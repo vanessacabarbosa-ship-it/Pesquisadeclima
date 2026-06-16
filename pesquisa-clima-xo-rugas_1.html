@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Clima — Xô Rugas®</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #7C3AED;
+    --purple-light: #EDE9FE;
+    --purple-mid: #C4B5FD;
+    --purple-dark: #5B21B6;
+    --black: #111827;
+    --gray-dark: #374151;
+    --gray-mid: #6B7280;
+    --gray-light: #F3F4F6;
+    --gray-border: #E5E7EB;
+    --white: #FFFFFF;
+    --green: #059669;
+    --green-light: #D1FAE5;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #FAFAFA;
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--purple);
+    letter-spacing: -0.3px;
+  }
+  .logo span { color: var(--black); font-weight: 300; }
+  .admin-btn {
+    font-size: 12px;
+    color: var(--gray-mid);
+    background: none;
+    border: 1px solid var(--gray-border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .admin-btn:hover { background: var(--gray-light); color: var(--gray-dark); }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* SELECTION VIEW */
+  .selection-wrap {
+    max-width: 560px;
+    margin: 64px auto;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .selection-wrap h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .selection-wrap p {
+    font-size: 15px;
+    color: var(--gray-mid);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+  .team-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .team-card {
+    background: var(--white);
+    border: 2px solid var(--gray-border);
+    border-radius: 16px;
+    padding: 32px 20px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .team-card:hover {
+    border-color: var(--purple);
+    background: var(--purple-light);
+    transform: translateY(-2px);
+  }
+  .team-card .icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .team-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--black);
+    margin-bottom: 6px;
+  }
+  .team-card p {
+    font-size: 13px;
+    color: var(--gray-mid);
+    margin: 0;
+  }
+  .anon-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* SURVEY VIEW */
+  .survey-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .progress-bar-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--gray-mid);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--gray-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--purple-mid));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .section-tag {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--purple);
+    background: var(--purple-light);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .question-block {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .question-block.required-missing {
+    border-color: var(--red);
+    background: var(--red-light);
+  }
+  .q-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .scale-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .scale-label-text {
+    font-size: 11px;
+    color: var(--gray-mid);
+    min-width: 72px;
+    line-height: 1.3;
+  }
+  .scale-label-text.right { text-align: right; }
+  .scale-options {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+  .scale-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-border);
+    background: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-mid);
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scale-btn:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+    background: var(--purple-light);
+  }
+  .scale-btn.selected {
+    border-color: var(--purple);
+    background: var(--purple);
+    color: var(--white);
+    transform: scale(1.1);
+  }
+  .open-textarea {
+    width: 100%;
+    border: 1.5px solid var(--gray-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    resize: vertical;
+    min-height: 90px;
+    transition: border-color .15s;
+    background: var(--white);
+  }
+  .open-textarea:focus {
+    outline: none;
+    border-color: var(--purple);
+  }
+  .open-textarea::placeholder { color: var(--gray-mid); }
+  .submit-area {
+    margin-top: 32px;
+    text-align: center;
+  }
+  .submit-btn {
+    background: var(--purple);
+    color: var(--white);
+    border: none;
+    padding: 14px 48px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .submit-btn:hover { background: var(--purple-dark); transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .error-msg {
+    color: var(--red);
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+  .survey-intro {
+    margin-bottom: 32px;
+  }
+  .survey-intro h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .survey-intro p {
+    font-size: 14px;
+    color: var(--gray-mid);
+    line-height: 1.6;
+  }
+
+  /* SUCCESS VIEW */
+  .success-wrap {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 32px;
+  }
+  .success-wrap h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .success-wrap p {
+    font-size: 15px;
+    color: var(--gray-mid);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .back-btn {
+    background: none;
+    border: 1.5px solid var(--gray-border);
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    color: var(--gray-dark);
+    transition: all .15s;
+  }
+  .back-btn:hover { background: var(--gray-light); }
+
+  /* ADMIN LOGIN */
+  .admin-login-wrap {
+    max-width: 360px;
+    margin: 80px auto;
+    padding: 0 24px;
+  }
+  .admin-login-wrap h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .admin-login-wrap p {
+    font-size: 14px;
+    color: var(--gray-mid);
+    margin-bottom: 24px;
+  }
+  .input-field {
+    width: 100%;
+    border: 1.5px solid var(--gray-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    margin-bottom: 12px;
+    transition: border-color .15s;
+  }
+  .input-field:focus { outline: none; border-color: var(--purple); }
+  .login-btn {
+    width: 100%;
+    background: var(--purple);
+    color: var(--white);
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background .15s;
+  }
+  .login-btn:hover { background: var(--purple-dark); }
+  .login-error { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+
+  /* DASHBOARD */
+  .dash-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+  .dash-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .dash-tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .dash-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gray-border);
+    background: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    color: var(--gray-dark);
+    transition: all .15s;
+  }
+  .dash-tab.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: var(--white);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--gray-mid);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .stat-card .value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+  }
+  .stat-card .sub {
+    font-size: 12px;
+    color: var(--gray-mid);
+    margin-top: 2px;
+  }
+  .chart-section {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .chart-section h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-dark);
+    margin-bottom: 20px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .bar-label {
+    font-size: 12px;
+    color: var(--gray-mid);
+    min-width: 200px;
+    max-width: 200px;
+    line-height: 1.4;
+  }
+  .bar-track {
+    flex: 1;
+    height: 24px;
+    background: var(--gray-light);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--purple);
+    border-radius: 4px;
+    transition: width .6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+  }
+  .bar-fill-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .bar-score {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--purple);
+    min-width: 32px;
+    text-align: right;
+  }
+  .responses-section {
+    margin-top: 32px;
+  }
+  .responses-section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .response-card {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .response-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .response-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--purple);
+    background: var(--purple-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .response-date {
+    font-size: 12px;
+    color: var(--gray-mid);
+  }
+  .response-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+  }
+  .response-q {
+    font-size: 12px;
+    color: var(--gray-mid);
+    min-width: 220px;
+    max-width: 220px;
+    line-height: 1.4;
+  }
+  .response-a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+    flex: 1;
+    line-height: 1.5;
+  }
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .score-1, .score-2 { background: #FEE2E2; color: #991B1B; }
+  .score-3 { background: #FEF3C7; color: #92400E; }
+  .score-4, .score-5 { background: #D1FAE5; color: #065F46; }
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--gray-mid);
+  }
+  .empty-state p { font-size: 15px; margin-top: 8px; }
+  .empty-icon { font-size: 40px; }
+  .logout-btn {
+    background: none;
+    border: 1px solid var(--gray-border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--gray-mid);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all .15s;
+  }
+  .logout-btn:hover { background: var(--gray-light); }
+  .no-data-note {
+    font-size: 13px;
+    color: var(--gray-mid);
+    font-style: italic;
+    padding: 8px 0;
+  }
+
+  @media (max-width: 600px) {
+    .team-cards { grid-template-columns: 1fr; }
+    .scale-wrap { flex-direction: column; gap: 10px; }
+    .scale-label-text { min-width: auto; }
+    .scale-options { gap: 4px; }
+    .scale-btn { width: 36px; height: 36px; font-size: 13px; }
+    .bar-label { min-width: 120px; max-width: 120px; font-size: 11px; }
+    .response-q { min-width: 100%; max-width: 100%; }
+    .response-row { flex-direction: column; gap: 4px; }
+    .dash-header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Xô Rugas® <span>/ Pesquisa de Clima</span></div>
+  <button class="admin-btn" onclick="showView('admin-login')">Área administrativa</button>
+</div>
+
+<!-- VIEW: SELEÇÃO -->
+<div id="view-selection" class="view active">
+  <div class="selection-wrap">
+    <h1>Como você está?</h1>
+    <p>Sua opinião ajuda a construir um time mais saudável e feliz. Escolha sua área para começar.</p>
+    <div class="team-cards">
+      <div class="team-card" onclick="startSurvey('comercial')">
+        <span class="icon">💼</span>
+        <h3>Time comercial</h3>
+        <p>Vendedoras</p>
+      </div>
+      <div class="team-card" onclick="startSurvey('suporte')">
+        <span class="icon">🎧</span>
+        <h3>Time de suporte</h3>
+        <p>Atendentes</p>
+      </div>
+    </div>
+    <div class="anon-note">🔒 Respostas 100% anônimas</div>
+  </div>
+</div>
+
+<!-- VIEW: PESQUISA -->
+<div id="view-survey" class="view">
+  <div class="survey-wrap">
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="progress-label">Pergunta 1 de 12</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="survey-intro">
+      <h2 id="survey-title"></h2>
+      <p id="survey-subtitle"></p>
+    </div>
+    <div id="questions-container"></div>
+    <div class="submit-area">
+      <button class="submit-btn" onclick="submitSurvey()">Enviar respostas</button>
+      <div class="error-msg" id="error-msg">Por favor, responda todas as perguntas de escala antes de enviar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: SUCESSO -->
+<div id="view-success" class="view">
+  <div class="success-wrap">
+    <div class="success-icon">✅</div>
+    <h2>Obrigada pela sua resposta!</h2>
+    <p>Suas respostas foram registradas com sucesso. Elas serão analisadas pela liderança para melhorar o dia a dia do time.</p>
+    <button class="back-btn" onclick="showView('selection')">Responder outra pesquisa</button>
+  </div>
+</div>
+
+<!-- VIEW: ADMIN LOGIN -->
+<div id="view-admin-login" class="view">
+  <div class="admin-login-wrap">
+    <h2>Área administrativa</h2>
+    <p>Acesso restrito à liderança. Digite a senha para visualizar os resultados.</p>
+    <input type="password" class="input-field" id="admin-password" placeholder="Senha" onkeydown="if(event.key==='Enter') adminLogin()">
+    <button class="login-btn" onclick="adminLogin()">Entrar</button>
+    <div class="login-error" id="login-error">Senha incorreta.</div>
+    <div style="margin-top:16px">
+      <button class="back-btn" onclick="showView('selection')">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: DASHBOARD -->
+<div id="view-dashboard" class="view">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h2>Dashboard — Pesquisa de Clima</h2>
+        <p style="font-size:13px;color:var(--gray-mid);margin-top:4px">Xô Rugas® · Resultados consolidados</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="dash-tabs">
+          <button class="dash-tab active" onclick="switchDashTab('comercial', this)">Comercial</button>
+          <button class="dash-tab" onclick="switchDashTab('suporte', this)">Suporte</button>
+        </div>
+        <button class="logout-btn" onclick="showView('selection')">Sair</button>
+      </div>
+    </div>
+    <div id="dash-content"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// DADOS DAS PERGUNTAS
+// ─────────────────────────────────────────
+const surveys = {
+  comercial: {
+    title: 'Time comercial',
+    subtitle: 'Pesquisa de clima · Respostas anônimas · Xô Rugas®',
+    sections: [
+      {
+        label: 'Bem-estar e satisfação geral',
+        questions: [
+          { id: 'c1', type: 'scale', text: 'De modo geral, como você está se sentindo em relação ao seu trabalho aqui no Xô Rugas?', left: 'Muito mal', right: 'Muito bem' },
+          { id: 'c2', type: 'scale', text: 'Você sente que consegue equilibrar suas demandas de trabalho sem se sentir sobrecarregada?', left: 'Nunca', right: 'Sempre' },
+        ]
+      },
+      {
+        label: 'Metas e processos',
+        questions: [
+          { id: 'c3', type: 'scale', text: 'As metas estabelecidas para o time são claras e compreensíveis para você?', left: 'Nada claras', right: 'Totalmente claras' },
+          { id: 'c4', type: 'scale', text: 'Você sente que as metas são alcançáveis dentro das condições de trabalho que você tem hoje?', left: 'Discordo totalmente', right: 'Concordo totalmente' },
+          { id: 'c5', type: 'scale', text: 'Os processos e ferramentas de trabalho disponíveis hoje te ajudam a vender com eficiência?', left: 'Atrapalham', right: 'Facilitam muito' },
+        ]
+      },
+      {
+        label: 'Liderança e comunicação',
+        questions: [
+          { id: 'c6', type: 'scale', text: 'Você se sente ouvida e valorizada pela liderança do time?', left: 'Nunca', right: 'Sempre' },
+          { id: 'c7', type: 'scale', text: 'As comunicações e orientações que você recebe são claras o suficiente para guiar seu trabalho no dia a dia?', left: 'Nada claras', right: 'Totalmente claras' },
+        ]
+      },
+      {
+        label: 'Reconhecimento e motivação',
+        questions: [
+          { id: 'c8', type: 'scale', text: 'Você sente que seu esforço e seus resultados são reconhecidos?', left: 'Nunca', right: 'Sempre' },
+          { id: 'c9', type: 'scale', text: 'O quanto você está motivada para continuar no time atualmente?', left: 'Nada motivada', right: 'Muito motivada' },
+        ]
+      },
+      {
+        label: 'Perguntas abertas',
+        questions: [
+          { id: 'c10', type: 'open', text: 'O que está funcionando bem no time comercial que você gostaria que continuasse?' },
+          { id: 'c11', type: 'open', text: 'O que você mudaria no seu dia a dia de trabalho se pudesse?' },
+          { id: 'c12', type: 'open', text: 'Tem algo que você gostaria de dizer à liderança, mas que ainda não teve espaço para falar?' },
+        ]
+      }
+    ]
+  },
+  suporte: {
+    title: 'Time de suporte',
+    subtitle: 'Pesquisa de clima · Respostas anônimas · Xô Rugas®',
+    sections: [
+      {
+        label: 'Bem-estar e satisfação geral',
+        questions: [
+          { id: 's1', type: 'scale', text: 'De modo geral, como você está se sentindo em relação ao seu trabalho no suporte do Xô Rugas?', left: 'Muito mal', right: 'Muito bem' },
+          { id: 's2', type: 'scale', text: 'Você sente que consegue atender o volume de demandas diárias sem se sentir sobrecarregada?', left: 'Nunca', right: 'Sempre' },
+        ]
+      },
+      {
+        label: 'Processos e ferramentas',
+        questions: [
+          { id: 's3', type: 'scale', text: 'Os processos e fluxos de atendimento que você segue hoje são claros e bem definidos?', left: 'Nada claros', right: 'Muito claros' },
+          { id: 's4', type: 'scale', text: 'As ferramentas e canais que você usa no atendimento facilitam o seu trabalho?', left: 'Atrapalham', right: 'Facilitam muito' },
+          { id: 's5', type: 'scale', text: 'Você tem acesso às informações e materiais necessários para responder às alunas com segurança e qualidade?', left: 'Raramente', right: 'Sempre' },
+        ]
+      },
+      {
+        label: 'Liderança e comunicação',
+        questions: [
+          { id: 's6', type: 'scale', text: 'Você se sente apoiada pela liderança quando enfrenta situações difíceis no atendimento?', left: 'Nunca', right: 'Sempre' },
+          { id: 's7', type: 'scale', text: 'As orientações e atualizações que você recebe são suficientes para você se sentir segura no trabalho?', left: 'Insuficientes', right: 'Muito suficientes' },
+        ]
+      },
+      {
+        label: 'Reconhecimento e motivação',
+        questions: [
+          { id: 's8', type: 'scale', text: 'Você sente que o trabalho do suporte é valorizado dentro da empresa?', left: 'Nada valorizado', right: 'Muito valorizado' },
+          { id: 's9', type: 'scale', text: 'O quanto você está motivada para continuar no time de suporte atualmente?', left: 'Nada motivada', right: 'Muito motivada' },
+        ]
+      },
+      {
+        label: 'Perguntas abertas',
+        questions: [
+          { id: 's10', type: 'open', text: 'O que está funcionando bem no time de suporte que você gostaria que continuasse?' },
+          { id: 's11', type: 'open', text: 'Qual é o maior obstáculo que você enfrenta para fazer um bom atendimento hoje?' },
+          { id: 's12', type: 'open', text: 'Tem algo que você gostaria de dizer à liderança, mas que ainda não teve espaço para falar?' },
+        ]
+      }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────
+// ESTADO
+// ─────────────────────────────────────────
+let currentTeam = null;
+let answers = {};
+const ADMIN_PASS = 'xorugas2025';
+const STORAGE_KEY = 'xorugas_clima_respostas';
+
+function getResponses() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function saveResponse(team, ans) {
+  const all = getResponses();
+  all.push({ team, answers: ans, date: new Date().toLocaleDateString('pt-BR'), ts: Date.now() });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+}
+
+// ─────────────────────────────────────────
+// NAVEGAÇÃO
+// ─────────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ─────────────────────────────────────────
+// FORMULÁRIO
+// ─────────────────────────────────────────
+function startSurvey(team) {
+  currentTeam = team;
+  answers = {};
+  const s = surveys[team];
+  document.getElementById('survey-title').textContent = s.title;
+  document.getElementById('survey-subtitle').textContent = s.subtitle;
+  renderQuestions(s);
+  updateProgress(s);
+  showView('survey');
+}
+
+function renderQuestions(s) {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  s.sections.forEach(sec => {
+    const secDiv = document.createElement('div');
+    secDiv.className = 'section-header';
+    secDiv.innerHTML = `<span class="section-tag">${sec.label}</span>`;
+    container.appendChild(secDiv);
+    sec.questions.forEach((q, qi) => {
+      const block = document.createElement('div');
+      block.className = 'question-block';
+      block.id = 'qblock-' + q.id;
+      if (q.type === 'scale') {
+        block.innerHTML = `
+          <div class="q-label">${q.text}</div>
+          <div class="scale-wrap">
+            <span class="scale-label-text">${q.left}</span>
+            <div class="scale-options" id="scale-${q.id}">
+              ${[1,2,3,4,5].map(n => `<button class="scale-btn" data-val="${n}" onclick="selectScale('${q.id}',${n})">${n}</button>`).join('')}
+            </div>
+            <span class="scale-label-text right">${q.right}</span>
+          </div>`;
+      } else {
+        block.innerHTML = `
+          <div class="q-label">${q.text}</div>
+          <textarea class="open-textarea" id="open-${q.id}" placeholder="Escreva sua resposta aqui (opcional)..." oninput="answers['${q.id}']=this.value"></textarea>`;
+      }
+      container.appendChild(block);
+    });
+  });
+}
+
+function selectScale(qid, val) {
+  answers[qid] = val;
+  const btns = document.querySelectorAll(`#scale-${qid} .scale-btn`);
+  btns.forEach(b => { b.classList.toggle('selected', parseInt(b.dataset.val) === val); });
+  document.getElementById('qblock-' + qid).classList.remove('required-missing');
+  updateProgress(surveys[currentTeam]);
+}
+
+function updateProgress(s) {
+  const scaleQs = [];
+  s.sections.forEach(sec => sec.questions.forEach(q => { if (q.type === 'scale') scaleQs.push(q.id); }));
+  const answered = scaleQs.filter(id => answers[id] !== undefined).length;
+  const pct = Math.round((answered / scaleQs.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${answered} de ${scaleQs.length} perguntas respondidas`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function submitSurvey() {
+  const s = surveys[currentTeam];
+  let missing = false;
+  s.sections.forEach(sec => sec.questions.forEach(q => {
+    if (q.type === 'scale' && answers[q.id] === undefined) {
+      document.getElementById('qblock-' + q.id).classList.add('required-missing');
+      missing = true;
+    }
+  }));
+  if (missing) {
+    document.getElementById('error-msg').style.display = 'block';
+    document.querySelector('.required-missing').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  document.getElementById('error-msg').style.display = 'none';
+  // Capture open answers
+  s.sections.forEach(sec => sec.questions.forEach(q => {
+    if (q.type === 'open') {
+      const el = document.getElementById('open-' + q.id);
+      if (el) answers[q.id] = el.value;
+    }
+  }));
+  saveResponse(currentTeam, { ...answers });
+  showView('success');
+}
+
+// ─────────────────────────────────────────
+// ADMIN
+// ─────────────────────────────────────────
+function adminLogin() {
+  const pw = document.getElementById('admin-password').value;
+  if (pw === ADMIN_PASS) {
+    document.getElementById('admin-password').value = '';
+    document.getElementById('login-error').style.display = 'none';
+    renderDashboard('comercial');
+    showView('dashboard');
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+function switchDashTab(team, btn) {
+  document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard(team);
+}
+
+function renderDashboard(team) {
+  const all = getResponses().filter(r => r.team === team);
+  const s = surveys[team];
+  const container = document.getElementById('dash-content');
+
+  // Gather scale questions
+  const scaleQs = [];
+  s.sections.forEach(sec => sec.questions.forEach(q => { if (q.type === 'scale') scaleQs.push(q); }));
+
+  // Compute averages
+  const avgs = {};
+  scaleQs.forEach(q => {
+    const vals = all.map(r => r.answers[q.id]).filter(v => v !== undefined && v !== null);
+    avgs[q.id] = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length) : null;
+  });
+
+  // Section averages
+  const secAvgs = s.sections.filter(sec => sec.questions.some(q => q.type === 'scale')).map(sec => {
+    const qs = sec.questions.filter(q => q.type === 'scale');
+    const vals = qs.map(q => avgs[q.id]).filter(v => v !== null);
+    return { label: sec.label, avg: vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null };
+  });
+
+  const totalResps = all.length;
+  const overallAvg = Object.values(avgs).filter(v=>v!==null);
+  const globalAvg = overallAvg.length ? (overallAvg.reduce((a,b)=>a+b,0)/overallAvg.length).toFixed(1) : '—';
+
+  let html = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Respostas recebidas</div>
+        <div class="value">${totalResps}</div>
+        <div class="sub">${team === 'comercial' ? 'Time comercial' : 'Time de suporte'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Média geral</div>
+        <div class="value">${globalAvg}</div>
+        <div class="sub">Escala de 1 a 5</div>
+      </div>
+    </div>`;
+
+  // Charts por bloco
+  if (totalResps === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">📭</div><p>Nenhuma resposta registrada ainda para este time.</p></div>`;
+  } else {
+    html += `<div class="chart-section"><h4>Média por bloco temático</h4>`;
+    secAvgs.forEach(sa => {
+      const pct = sa.avg ? Math.round((sa.avg/5)*100) : 0;
+      const val = sa.avg ? sa.avg.toFixed(1) : '—';
+      html += `
+        <div class="bar-row">
+          <div class="bar-label">${sa.label}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%">
+              ${pct > 15 ? `<span class="bar-fill-text">${val}</span>` : ''}
+            </div>
+          </div>
+          <div class="bar-score">${val}</div>
+        </div>`;
+    });
+    html += `</div>`;
+
+    // Charts por pergunta
+    html += `<div class="chart-section"><h4>Média por pergunta (escala)</h4>`;
+    scaleQs.forEach(q => {
+      const pct = avgs[q.id] ? Math.round((avgs[q.id]/5)*100) : 0;
+      const val = avgs[q.id] ? avgs[q.id].toFixed(1) : '—';
+      html += `
+        <div class="bar-row">
+          <div class="bar-label">${q.text.length > 60 ? q.text.substring(0,57)+'...' : q.text}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%">
+              ${pct > 15 ? `<span class="bar-fill-text">${val}</span>` : ''}
+            </div>
+          </div>
+          <div class="bar-score">${val}</div>
+        </div>`;
+    });
+    html += `</div>`;
+
+    // Respostas individuais
+    html += `<div class="responses-section"><h3>Respostas individuais (${totalResps})</h3>`;
+    all.slice().reverse().forEach((resp, i) => {
+      html += `<div class="response-card">
+        <div class="response-card-header">
+          <span class="response-num">Resposta #${totalResps - i}</span>
+          <span class="response-date">${resp.date}</span>
+        </div>`;
+      s.sections.forEach(sec => sec.questions.forEach(q => {
+        const a = resp.answers[q.id];
+        if (a === undefined || a === null || a === '') return;
+        html += `<div class="response-row">
+          <div class="response-q">${q.text.length > 55 ? q.text.substring(0,52)+'...' : q.text}</div>
+          <div class="response-a">`;
+        if (q.type === 'scale') {
+          html += `<span class="score-pill score-${a}">${a}</span>`;
+        } else {
+          html += a;
+        }
+        html += `</div></div>`;
+      }));
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+}
+</script>
+</body>
+</html>
